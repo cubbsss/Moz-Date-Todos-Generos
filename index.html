@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOZ DATE - Encontre Seu Par</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Syne', 'sans-serif'],
+                        'body': ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        'moz': {
+                            green: '#009739',      // Mozambique flag green
+                            yellow: '#FFCC00',     // Mozambique flag yellow
+                            red: '#DC143C',        // Mozambique flag red
+                            black: '#000000',      // Mozambique flag black
+                            white: '#FFFFFF',
+                            light: '#f0fdf4',      // Light green tint
+                            dark: '#052e16',       // Dark green
+                            surface: '#065f46',    // Medium green
+                            accent: '#FFCC00'      // Yellow accent
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'match-pop': 'matchPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                        'wave': 'wave 10s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        matchPop: {
+                            '0%': { transform: 'scale(0.5)', opacity: '0' },
+                            '50%': { transform: 'scale(1.1)' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        wave: {
+                            '0%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                            '100%': { backgroundPosition: '0% 50%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #009739 0%, #006400 50%, #004d00 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid #FFCC00;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .glass-dark {
+            background: rgba(0, 50, 20, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid #009739;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #FFCC00 0%, #FFD700 50%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card-stack {
+            perspective: 1000px;
+        }
+        
+        .profile-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+            background: white;
+            border: 3px solid #FFCC00;
+        }
+        
+        .profile-card:hover {
+            transform: translateY(-5px) rotateX(2deg);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .swipe-left {
+            animation: swipeLeft 0.5s forwards;
+        }
+        
+        .swipe-right {
+            animation: swipeRight 0.5s forwards;
+        }
+        
+        @keyframes swipeLeft {
+            to {
+                transform: translateX(-150%) rotate(-30deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes swipeRight {
+            to {
+                transform: translateX(150%) rotate(30deg);
+                opacity: 0;
+            }
+        }
+        
+        .blob {
+            position: absolute;
+            filter: blur(60px);
+            opacity: 0.3;
+            z-index: -1;
+        }
+        
+        .nav-item {
+            position: relative;
+            color: #006400;
+        }
+        
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: #FFCC00;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+        
+        .nav-item.active::after,
+        .nav-item:hover::after {
+            width: 100%;
+        }
+        
+        .heart-beat {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .story-ring {
+            background: linear-gradient(135deg, #009739, #FFCC00);
+            padding: 3px;
+            border-radius: 50%;
+        }
+        
+        .story-ring:hover {
+            transform: scale(1.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .message-bubble {
+            position: relative;
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin: 8px 0;
+        }
+        
+        .message-sent {
+            background: linear-gradient(135deg, #009739, #006400);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            border: 2px solid #FFCC00;
+        }
+        
+        .message-received {
+            background: white;
+            color: #006400;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 2px solid #009739;
+        }
+        
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .match-overlay {
+            background: radial-gradient(circle at center, rgba(0, 151, 57, 0.9) 0%, rgba(0, 20, 0, 0.98) 100%);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #009739 0%, #006400 100%);
+            border: 2px solid #FFCC00;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 151, 57, 0.4);
+            border-color: #FFD700;
+        }
+        
+        .btn-secondary {
+            background: #FFCC00;
+            color: #006400;
+            border: 2px solid #009739;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #FFD700;
+            transform: translateY(-2px);
+        }
+        
+        .flag-stripe {
+            background: repeating-linear-gradient(
+                45deg,
+                #009739,
+                #009739 10px,
+                #FFCC00 10px,
+                #FFCC00 20px,
+                #DC143C 20px,
+                #DC143C 30px,
+                #000000 30px,
+                #000000 40px
+            );
+        }
+        
+        .language-selector {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #FFCC00;
+            color: #006400;
+        }
+        
+        .language-selector:focus {
+            outline: none;
+            border-color: #009739;
+            box-shadow: 0 0 0 3px rgba(0, 151, 57, 0.2);
+        }
+        
+        .filter-btn {
+            background: white;
+            border: 2px solid #009739;
+            color: #006400;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: #009739;
+            color: white;
+            border-color: #FFCC00;
+        }
+        
+        .interest-tag {
+            background: rgba(0, 151, 57, 0.1);
+            border: 2px solid #009739;
+            color: #006400;
+            transition: all 0.3s ease;
+        }
+        
+        .interest-tag:hover, .interest-tag.active {
+            background: #009739;
+            color: white;
+            border-color: #FFCC00;
+        }
+        
+        .online-indicator {
+            background: #009739;
+            box-shadow: 0 0 0 2px #FFCC00;
+        }
+        
+        .notification-badge {
+            background: #DC143C;
+            color: white;
+            border: 2px solid #FFCC00;
+        }
+        
+        .card-badge {
+            background: linear-gradient(135deg, #009739, #006400);
+            border: 1px solid #FFCC00;
+        }
+        
+        input[type="range"] {
+            accent-color: #009739;
+        }
+        
+        .text-shadow {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <!-- Background Effects -->
+    <div class="blob bg-moz-yellow w-96 h-96 rounded-full top-0 left-0 animate-float"></div>
+    <div class="blob bg-white w-80 h-80 rounded-full bottom-0 right-0 animate-float" style="animation-delay: -3s;"></div>
+    <div class="blob bg-moz-red w-64 h-64 rounded-full top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-pulse-slow"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect border-b-4 border-moz-yellow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2 cursor-pointer" onclick="showScreen('discover')">
+                    <div class="w-10 h-10 rounded-full bg-moz-green flex items-center justify-center border-2 border-moz-yellow">
+                        <i class="fa-solid fa-heart text-moz-yellow text-xl"></i>
+                    </div>
+                    <span class="font-display font-bold text-2xl tracking-tight text-moz-green">MOZ<span class="text-moz-red">DATE</span></span>
+                </div>
+                
+                <div class="hidden md:flex space-x-6 items-center">
+                    <button onclick="showScreen('discover')" class="nav-item active text-sm font-medium hover:text-moz-green transition-colors flex items-center gap-2" data-screen="discover">
+                        <i class="fa-solid fa-compass"></i>
+                        <span data-i18n="discover">Descobrir</span>
+                    </button>
+                    <button onclick="showScreen('matches')" class="nav-item text-sm font-medium hover:text-moz-green transition-colors flex items-center gap-2" data-screen="matches">
+                        <i class="fa-solid fa-heart"></i>
+                        <span data-i18n="matches">Matches</span>
+                    </button>
+                    <button onclick="showScreen('messages')" class="nav-item text-sm font-medium hover:text-moz-green transition-colors flex items-center gap-2" data-screen="messages">
+                        <i class="fa-solid fa-comment-dots"></i>
+                        <span data-i18n="messages">Mensagens</span>
+                    </button>
+                    <button onclick="showScreen('profile')" class="nav-item text-sm font-medium hover:text-moz-green transition-colors flex items-center gap-2" data-screen="profile">
+                        <i class="fa-solid fa-user"></i>
+                        <span data-i18n="profile">Perfil</span>
+                    </button>
+                    
+                    <!-- Language Selector -->
+                    <div class="relative ml-4">
+                        <select id="language-select" onchange="changeLanguage(this.value)" class="language-selector rounded-full px-4 py-2 text-sm font-medium cursor-pointer appearance-none pr-10">
+                            <option value="pt">🇲🇿 Português</option>
+                            <option value="en">🇬🇧 English</option>
+                            <option value="es">🇪🇸 Español</option>
+                            <option value="fr">🇫🇷 Français</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-moz-green pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 hover:bg-moz-green/10 rounded-full transition-colors">
+                        <i class="fa-solid fa-bell text-moz-green text-lg"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-moz-red rounded-full animate-pulse border border-moz-yellow"></span>
+                    </button>
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-moz-green to-moz-yellow p-[2px] cursor-pointer" onclick="showScreen('profile')">
+                        <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=100&h=100&fit=crop" class="w-full h-full rounded-full object-cover border-2 border-white" alt="Profile">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 pb-24 px-4 max-w-7xl mx-auto">
+        
+        <!-- Discover Screen -->
+        <section id="discover" class="screen active">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Filters Sidebar -->
+                <aside class="lg:w-72 space-y-6 hidden lg:block">
+                    <div class="glass-effect rounded-2xl p-6 space-y-6">
+                        <h3 class="font-display font-bold text-lg text-moz-green flex items-center gap-2">
+                            <i class="fa-solid fa-filter"></i>
+                            <span data-i18n="filters">Filtros</span>
+                        </h3>
+                        
+                        <div>
+                            <label class="text-xs text-moz-green uppercase tracking-wider font-bold" data-i18n="looking_for">Procurando por</label>
+                            <div class="mt-2 flex gap-2">
+                                <button class="filter-btn flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-transform active:scale-95 active" data-i18n="women">Mulheres</button>
+                                <button class="filter-btn flex-1 py-2 px-3 rounded-lg text-sm font-medium hover:bg-moz-green/10 transition-colors" data-i18n="men">Homens</button>
+                                <button class="filter-btn flex-1 py-2 px-3 rounded-lg text-sm font-medium hover:bg-moz-green/10 transition-colors" data-i18n="all">Todos</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-moz-green uppercase tracking-wider font-bold" data-i18n="age_range">Faixa Etária</label>
+                            <input type="range" min="18" max="60" value="25" class="w-full mt-2">
+                            <div class="flex justify-between text-xs text-moz-green mt-1 font-bold">
+                                <span>18</span>
+                                <span>25</span>
+                                <span>60+</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-moz-green uppercase tracking-wider font-bold" data-i18n="distance">Distância</label>
+                            <input type="range" min="1" max="100" value="25" class="w-full mt-2">
+                            <div class="text-xs text-moz-green mt-1 text-right font-bold">25 km</div>
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-moz-green uppercase tracking-wider font-bold" data-i18n="interests">Interesses</label>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="interest-tag px-3 py-1 rounded-full text-xs cursor-pointer active">Música</span>
+                                <span class="interest-tag px-3 py-1 rounded-full text-xs cursor-pointer">Viagem</span>
+                                <span class="interest-tag px-3 py-1 rounded-full text-xs cursor-pointer">Comida</span>
+                                <span class="interest-tag px-3 py-1 rounded-full text-xs cursor-pointer active">Arte</span>
+                                <span class="interest-tag px-3 py-1 rounded-full text-xs cursor-pointer">Tecnologia</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Card Stack -->
+                <div class="flex-1 flex flex-col items-center justify-center min-h-[600px] relative">
+                    <div class="card-stack relative w-full max-w-md h-[600px]">
+                        <!-- Cards will be injected here by JS -->
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center gap-6 mt-8">
+                        <button onclick="swipe('left')" class="w-16 h-16 rounded-full bg-white border-4 border-moz-red flex items-center justify-center text-2xl text-moz-red hover:bg-moz-red hover:text-white transition-all transform hover:scale-110 active:scale-95 shadow-lg group">
+                            <i class="fa-solid fa-xmark group-hover:rotate-90 transition-transform"></i>
+                        </button>
+                        
+                        <button onclick="superLike()" class="w-14 h-14 rounded-full bg-moz-yellow border-4 border-moz-green flex items-center justify-center text-xl text-moz-green hover:bg-moz-green hover:text-moz-yellow transition-all transform hover:scale-110 active:scale-95 shadow-lg">
+                            <i class="fa-solid fa-star"></i>
+                        </button>
+                        
+                        <button onclick="swipe('right')" class="w-16 h-16 rounded-full bg-white border-4 border-moz-green flex items-center justify-center text-2xl text-moz-green hover:bg-moz-green hover:text-white transition-all transform hover:scale-110 active:scale-95 shadow-lg group">
+                            <i class="fa-solid fa-heart group-hover:heart-beat"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stories/Online Sidebar -->
+                <aside class="lg:w-72 hidden xl:block">
+                    <div class="glass-effect rounded-2xl p-6">
+                        <h3 class="font-display font-bold text-lg text-moz-green mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-circle text-green-500 text-xs animate-pulse"></i>
+                            <span data-i18n="online_now">Online Agora</span>
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3 cursor-pointer group">
+                                <div class="story-ring w-12 h-12 flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="w-full h-full rounded-full object-cover border-2 border-white" alt="User">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-bold text-sm truncate text-moz-green group-hover:text-moz-red transition-colors">Ana, 24</p>
+                                    <p class="text-xs text-moz-green/70">2 km</p>
+                                </div>
+                                <div class="online-indicator w-3 h-3 rounded-full animate-pulse"></div>
+                            </div>
+                            
+                            <div class="flex items-center gap-3 cursor-pointer group">
+                                <div class="story-ring w-12 h-12 flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" class="w-full h-full rounded-full object-cover border-2 border-white" alt="User">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-bold text-sm truncate text-moz-green group-hover:text-moz-red transition-colors">Carlos, 28</p>
+                                    <p class="text-xs text-moz-green/70">5 km</p>
+                                </div>
+                                <div class="online-indicator w-3 h-3 rounded-full animate-pulse"></div>
+                            </div>
+
+                            <div class="flex items-center gap-3 cursor-pointer group">
+                                <div class="story-ring w-12 h-12 flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=100&h=100&fit=crop" class="w-full h-full rounded-full object-cover border-2 border-white" alt="User">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-bold text-sm truncate text-moz-green group-hover:text-moz-red transition-colors">Maria, 26</p>
+                                    <p class="text-xs text-moz-green/70">1 km</p>
+                                </div>
+                                <div class="online-indicator w-3 h-3 rounded-full animate-pulse"></div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- Matches Screen -->
+        <section id="matches" class="screen hidden">
+            <div class="text-center mb-8">
+                <h2 class="font-display text-4xl font-bold mb-2 text-white text-shadow" data-i18n="your_matches">Seus Matches</h2>
+                <p class="text-moz-yellow font-medium" data-i18n="start_conversation">Inicie uma conversa com suas conexões</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="matches-grid">
+                <!-- Matches injected by JS -->
+            </div>
+        </section>
+
+        <!-- Messages Screen -->
+        <section id="messages" class="screen hidden h-[calc(100vh-140px)]">
+            <div class="glass-effect rounded-2xl h-full flex overflow-hidden border-4 border-moz-yellow">
+                <!-- Conversations List -->
+                <div class="w-full md:w-80 border-r-2 border-moz-yellow flex flex-col bg-white/50">
+                    <div class="p-4 border-b-2 border-moz-yellow bg-moz-green/10">
+                        <h3 class="font-display font-bold text-lg text-moz-green" data-i18n="messages">Mensagens</h3>
+                    </div>
+                    <div class="flex-1 overflow-y-auto" id="conversations-list">
+                        <!-- Conversations injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Chat Area -->
+                <div class="hidden md:flex flex-1 flex-col bg-white/30" id="chat-area">
+                    <div class="p-4 border-b-2 border-moz-yellow flex items-center justify-between bg-moz-green/10">
+                        <div class="flex items-center gap-3">
+                            <div class="relative">
+                                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full object-cover border-2 border-moz-yellow" id="chat-avatar">
+                                <span class="absolute bottom-0 right-0 w-3 h-3 bg-moz-green rounded-full border-2 border-white"></span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-moz-green" id="chat-name">Ana</h4>
+                                <p class="text-xs text-moz-green/70" data-i18n="online">Online</p>
+                            </div>
+                        </div>
+                        <button class="p-2 hover:bg-moz-green/10 rounded-full text-moz-green"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                    </div>
+                    
+                    <div class="flex-1 overflow-y-auto p-4 space-y-4" id="messages-container">
+                        <!-- Messages injected by JS -->
+                    </div>
+
+                    <div class="p-4 border-t-2 border-moz-yellow bg-white/50">
+                        <div class="flex gap-2">
+                            <input type="text" placeholder="Digite uma mensagem..." class="flex-1 bg-white border-2 border-moz-green rounded-full px-4 py-2 focus:outline-none focus:border-moz-yellow text-moz-green placeholder-moz-green/50" id="message-input">
+                            <button onclick="sendMessage()" class="w-10 h-10 rounded-full bg-moz-green flex items-center justify-center hover:bg-moz-green/80 transition-colors border-2 border-moz-yellow">
+                                <i class="fa-solid fa-paper-plane text-moz-yellow"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex flex-1 items-center justify-center text-moz-green/50 bg-white/20" id="no-chat-selected">
+                    <div class="text-center">
+                        <i class="fa-solid fa-comments text-6xl mb-4 opacity-50"></i>
+                        <p data-i18n="select_conversation">Selecione uma conversa para começar</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Screen -->
+        <section id="profile" class="screen hidden">
+            <div class="max-w-2xl mx-auto">
+                <div class="glass-effect rounded-3xl overflow-hidden">
+                    <div class="h-48 bg-gradient-to-r from-moz-green via-moz-yellow to-moz-red relative">
+                        <div class="absolute inset-0 opacity-20 flag-stripe"></div>
+                        <button class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center hover:bg-white transition-colors text-moz-green border-2 border-moz-yellow">
+                            <i class="fa-solid fa-camera"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="px-8 pb-8 bg-white">
+                        <div class="relative -mt-16 mb-4 flex justify-between items-end">
+                            <div class="relative">
+                                <div class="w-32 h-32 rounded-full border-4 border-moz-yellow overflow-hidden shadow-xl">
+                                    <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&h=200&fit=crop" class="w-full h-full object-cover" alt="Profile">
+                                </div>
+                                <button class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-moz-green flex items-center justify-center text-moz-yellow hover:bg-moz-green/80 transition-colors border-2 border-moz-yellow">
+                                    <i class="fa-solid fa-camera text-sm"></i>
+                                </button>
+                            </div>
+                            <button class="px-6 py-2 rounded-full border-2 border-moz-green text-moz-green hover:bg-moz-green hover:text-white transition-colors text-sm font-bold">
+                                <span data-i18n="edit_profile">Editar Perfil</span>
+                            </button>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <h2 class="font-display text-3xl font-bold text-moz-green">Alex, 25</h2>
+                                <p class="text-moz-green/70 flex items-center gap-2 mt-1">
+                                    <i class="fa-solid fa-location-dot text-moz-red"></i>
+                                    Maputo, Moçambique
+                                </p>
+                            </div>
+
+                            <div class="flex gap-4">
+                                <div class="text-center px-4 py-2 rounded-xl bg-moz-green/10 border-2 border-moz-green">
+                                    <div class="font-bold text-xl text-moz-green">128</div>
+                                    <div class="text-xs text-moz-green/70" data-i18n="matches">Matches</div>
+                                </div>
+                                <div class="text-center px-4 py-2 rounded-xl bg-moz-yellow/20 border-2 border-moz-yellow">
+                                    <div class="font-bold text-xl text-moz-green">45</div>
+                                    <div class="text-xs text-moz-green/70" data-i18n="likes">Curtidas</div>
+                                </div>
+                                <div class="text-center px-4 py-2 rounded-xl bg-moz-red/10 border-2 border-moz-red">
+                                    <div class="font-bold text-xl text-moz-green">12</div>
+                                    <div class="text-xs text-moz-green/70" data-i18n="dates">Encontros</div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-moz-green mb-2" data-i18n="about">Sobre</h3>
+                                <p class="text-moz-green/80 leading-relaxed">
+                                    Entusiasta de fotografia 📸 | Amante de café ☕ | Viciado em trilhas 🥾
+                                    Procurando alguém para explorar a cidade e compartilhar conversas profundas.
+                                    Sempre pronto para uma aventura!
+                                </p>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-moz-green mb-3" data-i18n="interests">Interesses</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-4 py-2 rounded-full bg-moz-green text-white border-2 border-moz-yellow font-medium">Fotografia</span>
+                                    <span class="px-4 py-2 rounded-full bg-white text-moz-green border-2 border-moz-green font-medium">Viagem</span>
+                                    <span class="px-4 py-2 rounded-full bg-white text-moz-green border-2 border-moz-green font-medium">Trilhas</span>
+                                    <span class="px-4 py-2 rounded-full bg-moz-green text-white border-2 border-moz-yellow font-medium">Café</span>
+                                    <span class="px-4 py-2 rounded-full bg-white text-moz-green border-2 border-moz-green font-medium">Música</span>
+                                    <span class="px-4 py-2 rounded-full bg-white text-moz-green border-2 border-moz-green font-medium">Arte</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-moz-green mb-3" data-i18n="photos">Fotos</h3>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div class="aspect-square rounded-xl overflow-hidden bg-moz-green/10 relative group cursor-pointer border-2 border-moz-green">
+                                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300&h=300&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                    </div>
+                                    <div class="aspect-square rounded-xl overflow-hidden bg-moz-green/10 relative group cursor-pointer border-2 border-moz-green">
+                                        <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=300&h=300&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                    </div>
+                                    <div class="aspect-square rounded-xl overflow-hidden bg-moz-green/10 relative group cursor-pointer border-2 border-dashed border-moz-green flex items-center justify-center hover:border-moz-yellow transition-colors">
+                                        <i class="fa-solid fa-plus text-2xl text-moz-green"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Match Overlay -->
+    <div id="match-overlay" class="fixed inset-0 z-[100] hidden items-center justify-center match-overlay backdrop-blur-md">
+        <div class="text-center animate-match-pop max-w-md px-6">
+            <div class="text-6xl mb-4">🇲🇿</div>
+            <h2 class="font-display text-5xl font-bold mb-2 text-moz-yellow text-shadow" data-i18n="its_a_match">É um Match!</h2>
+            <p class="text-xl text-white mb-8" data-i18n="you_and_liked">Você e Ana curtiram um ao outro</p>
+            
+            <div class="flex justify-center gap-4 mb-8">
+                <div class="w-24 h-24 rounded-full border-4 border-moz-yellow overflow-hidden shadow-xl">
+                    <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&h=150&fit=crop" class="w-full h-full object-cover">
+                </div>
+                <div class="w-24 h-24 rounded-full border-4 border-moz-yellow overflow-hidden shadow-xl">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop" class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="closeMatchOverlay(); showScreen('messages')" class="w-full py-3 rounded-full bg-moz-yellow text-moz-green font-bold hover:bg-white transition-colors border-2 border-white text-lg">
+                    <span data-i18n="send_message">Enviar Mensagem</span>
+                </button>
+                <button onclick="closeMatchOverlay()" class="w-full py-3 rounded-full bg-white/10 text-white font-medium hover:bg-white/20 transition-colors border-2 border-white/30">
+                    <span data-i18n="keep_swiping">Continuar Swiping</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="md:hidden fixed bottom-0 w-full glass-effect border-t-4 border-moz-yellow z-50">
+        <div class="flex justify-around items-center h-16">
+            <button onclick="showScreen('discover')" class="flex flex-col items-center gap-1 text-moz-green" data-screen="discover">
+                <i class="fa-solid fa-compass text-xl"></i>
+                <span class="text-[10px] font-bold" data-i18n="discover">Descobrir</span>
+            </button>
+            <button onclick="showScreen('matches')" class="flex flex-col items-center gap-1 text-moz-green/50" data-screen="matches">
+                <i class="fa-solid fa-heart text-xl"></i>
+                <span class="text-[10px] font-bold" data-i18n="matches">Matches</span>
+            </button>
+            <button onclick="showScreen('messages')" class="flex flex-col items-center gap-1 text-moz-green/50 relative" data-screen="messages">
+                <i class="fa-solid fa-comment-dots text-xl"></i>
+                <span class="text-[10px] font-bold" data-i18n="messages">Mensagens</span>
+                <span class="absolute -top-1 -right-1 w-5 h-5 bg-moz-red rounded-full text-[10px] flex items-center justify-center text-white border border-moz-yellow font-bold">3</span>
+            </button>
+            <button onclick="showScreen('profile')" class="flex flex-col items-center gap-1 text-moz-green/50" data-screen="profile">
+                <i class="fa-solid fa-user text-xl"></i>
+                <span class="text-[10px] font-bold" data-i18n="profile">Perfil</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // Translations
+        const translations = {
+            pt: {
+                discover: "Descobrir",
+                matches: "Matches",
+                messages: "Mensagens",
+                profile: "Perfil",
+                filters: "Filtros",
+                looking_for: "Procurando por",
+                women: "Mulheres",
+                men: "Homens",
+                all: "Todos",
+                age_range: "Faixa Etária",
+                distance: "Distância",
+                interests: "Interesses",
+                online_now: "Online Agora",
+                your_matches: "Seus Matches",
+                start_conversation: "Inicie uma conversa com suas conexões",
+                select_conversation: "Selecione uma conversa para começar",
+                online: "Online",
+                edit_profile: "Editar Perfil",
+                about: "Sobre",
+                photos: "Fotos",
+                likes: "Curtidas",
+                dates: "Encontros",
+                its_a_match: "É um Match!",
+                you_and_liked: "Você e Ana curtiram um ao outro",
+                send_message: "Enviar Mensagem",
+                keep_swiping: "Continuar Swiping",
+                type_message: "Digite uma mensagem...",
+                no_more_profiles: "Você viu todos os perfis!",
+                check_back: "Volte mais tarde para mais perfis",
+                start_over: "Começar Novamente"
+            },
+            en: {
+                discover: "Discover",
+                matches: "Matches",
+                messages: "Messages",
+                profile: "Profile",
+                filters: "Filters",
+                looking_for: "Looking for",
+                women: "Women",
+                men: "Men",
+                all: "All",
+                age_range: "Age Range",
+                distance: "Distance",
+                interests: "Interests",
+                online_now: "Online Now",
+                your_matches: "Your Matches",
+                start_conversation: "Start a conversation with your connections",
+                select_conversation: "Select a conversation to start chatting",
+                online: "Online",
+                edit_profile: "Edit Profile",
+                about: "About",
+                photos: "Photos",
+                likes: "Likes",
+                dates: "Dates",
+                its_a_match: "It's a Match!",
+                you_and_liked: "You and Ana liked each other",
+                send_message: "Send Message",
+                keep_swiping: "Keep Swiping",
+                type_message: "Type a message...",
+                no_more_profiles: "You're all caught up!",
+                check_back: "Check back later for more profiles",
+                start_over: "Start Over"
+            },
+            es: {
+                discover: "Descubrir",
+                matches: "Matches",
+                messages: "Mensajes",
+                profile: "Perfil",
+                filters: "Filtros",
+                looking_for: "Buscando",
+                women: "Mujeres",
+                men: "Hombres",
+                all: "Todos",
+                age_range: "Rango de Edad",
+                distance: "Distancia",
+                interests: "Intereses",
+                online_now: "En Línea Ahora",
+                your_matches: "Tus Matches",
+                start_conversation: "Inicia una conversación con tus conexiones",
+                select_conversation: "Selecciona una conversación para chatear",
+                online: "En línea",
+                edit_profile: "Editar Perfil",
+                about: "Sobre mí",
+                photos: "Fotos",
+                likes: "Me gusta",
+                dates: "Citas",
+                its_a_match: "¡Es un Match!",
+                you_and_liked: "Tú y Ana se gustaron mutuamente",
+                send_message: "Enviar Mensaje",
+                keep_swiping: "Seguir Swipeando",
+                type_message: "Escribe un mensaje...",
+                no_more_profiles: "¡Has visto todos los perfiles!",
+                check_back: "Vuelve más tarde para más perfiles",
+                start_over: "Empezar de Nuevo"
+            },
+            fr: {
+                discover: "Découvrir",
+                matches: "Matches",
+                messages: "Messages",
+                profile: "Profil",
+                filters: "Filtres",
+                looking_for: "Recherche",
+                women: "Femmes",
+                men: "Hommes",
+                all: "Tous",
+                age_range: "Tranche d'âge",
+                distance: "Distance",
+                interests: "Intérêts",
+                online_now: "En Ligne Maintenant",
+                your_matches: "Vos Matches",
+                start_conversation: "Commencez une conversation avec vos connexions",
+                select_conversation: "Sélectionnez une conversation pour discuter",
+                online: "En ligne",
+                edit_profile: "Modifier le Profil",
+                about: "À propos",
+                photos: "Photos",
+                likes: "J'aime",
+                dates: "Rendez-vous",
+                its_a_match: "C'est un Match!",
+                you_and_liked: "Vous et Ana vous êtes aimés mutuellement",
+                send_message: "Envoyer un Message",
+                keep_swiping: "Continuer à Swiper",
+                type_message: "Tapez un message...",
+                no_more_profiles: "Vous avez vu tous les profils!",
+                check_back: "Revenez plus tard pour plus de profils",
+                start_over: "Recommencer"
+            }
+        };
+
+        let currentLanguage = 'pt';
+
+        // Data
+        const profiles = [
+            {
+                id: 1,
+                name: "Ana",
+                age: 24,
+                distance: "2 km",
+                bio: "Aventureira 🌍 Viciada em café ☕ Amante de cães 🐕",
+                image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&h=800&fit=crop",
+                interests: ["Viagem", "Café", "Cães"],
+                active: true
+            },
+            {
+                id: 2,
+                name: "Joana",
+                age: 26,
+                distance: "5 km",
+                bio: "Diretora de arte 🎨 Entusiasta de yoga 🧘‍♀️ Amante de vinho 🍷",
+                image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600&h=800&fit=crop",
+                interests: ["Arte", "Yoga", "Vinho"],
+                active: false
+            },
+            {
+                id: 3,
+                name: "Maria",
+                age: 23,
+                distance: "1 km",
+                bio: "Devoradora de livros 📚 Entusiasta de chá 🍵 Mãe de gato 🐱",
+                image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&h=800&fit=crop",
+                interests: ["Leitura", "Chá", "Gatos"],
+                active: true
+            },
+            {
+                id: 4,
+                name: "Carlos",
+                age: 28,
+                distance: "3 km",
+                bio: "Engenheiro de software 💻 Escalador 🧗‍♂️ Conhecedor de cerveja 🍺",
+                image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=800&fit=crop",
+                interests: ["Programação", "Escalada", "Cerveja"],
+                active: true
+            }
+        ];
+
+        const matches = [
+            { name: "Ana", age: 24, image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&h=400&fit=crop", lastActive: "2h atrás" },
+            { name: "Carlos", age: 28, image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=400&fit=crop", lastActive: "5m atrás" },
+            { name: "Maria", age: 26, image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=300&h=400&fit=crop", lastActive: "1d atrás" }
+        ];
+
+        const conversations = [
+            { id: 1, name: "Ana", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop", lastMessage: "Oi! Como vai?", time: "2m", unread: 2, online: true },
+            { id: 2, name: "Carlos", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop", lastMessage: "Isso soa incrível!", time: "1h", unread: 0, online: true },
+            { id: 3, name: "Maria", image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=100&h=100&fit=crop", lastMessage: "Até amanhã 😊", time: "3h", unread: 0, online: false }
+        ];
+
+        let currentProfileIndex = 0;
+        let currentChat = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCard();
+            renderMatches();
+            renderConversations();
+            updateLanguage();
+        });
+
+        // Language Functions
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            updateLanguage();
+        }
+
+        function updateLanguage() {
+            const texts = translations[currentLanguage];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (texts[key]) {
+                    el.textContent = texts[key];
+                }
+            });
+            
+            // Update placeholder
+            const input = document.getElementById('message-input');
+            if (input) input.placeholder = texts.type_message;
+        }
+
+        // Screen Navigation
+        function showScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.add('hidden');
+                screen.classList.remove('active');
+            });
+            
+            const selected = document.getElementById(screenName);
+            selected.classList.remove('hidden');
+            selected.classList.add('active', 'animate-slide-up');
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active', 'text-moz-green');
+                item.classList.add('text-moz-green/70');
+                if(item.dataset.screen === screenName) {
+                    item.classList.add('active', 'text-moz-green');
+                    item.classList.remove('text-moz-green/70');
+                }
+            });
+
+            document.querySelectorAll('nav button').forEach(btn => {
+                if(btn.dataset.screen === screenName) {
+                    btn.classList.add('text-moz-green');
+                    btn.classList.remove('text-moz-green/50');
+                } else if(btn.dataset.screen) {
+                    btn.classList.remove('text-moz-green');
+                    btn.classList.add('text-moz-green/50');
+                }
+            });
+        }
+
+        // Card Rendering
+        function renderCard() {
+            const container = document.querySelector('.card-stack');
+            const texts = translations[currentLanguage];
+            
+            if (currentProfileIndex >= profiles.length) {
+                container.innerHTML = `
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border-4 border-moz-yellow shadow-2xl">
+                        <div class="w-24 h-24 rounded-full bg-moz-green flex items-center justify-center mb-4 text-4xl border-4 border-moz-yellow">
+                            🇲🇿
+                        </div>
+                        <h3 class="font-display text-2xl font-bold mb-2 text-moz-green">${texts.no_more_profiles}</h3>
+                        <p class="text-moz-green/70 mb-6">${texts.check_back}</p>
+                        <button onclick="currentProfileIndex=0; renderCard()" class="px-6 py-3 rounded-full bg-moz-green text-white font-bold hover:bg-moz-green/90 transition-colors border-2 border-moz-yellow">
+                            ${texts.start_over}
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const profile = profiles[currentProfileIndex];
+            container.innerHTML = `
+                <div class="profile-card absolute inset-0 rounded-3xl overflow-hidden shadow-2xl" id="current-card">
+                    <div class="relative h-full">
+                        <img src="${profile.image}" class="w-full h-full object-cover" alt="${profile.name}">
+                        
+                        <div class="absolute inset-0 bg-gradient-to-t from-moz-green/90 via-transparent to-transparent"></div>
+                        
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            ${profile.active ? '<span class="px-3 py-1 rounded-full bg-moz-green text-white text-xs font-bold border-2 border-moz-yellow shadow-lg">Online</span>' : ''}
+                            <button class="w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center hover:bg-moz-yellow transition-colors text-moz-green border-2 border-moz-green">
+                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            </button>
+                        </div>
+
+                        <div class="absolute bottom-0 left-0 right-0 p-6 space-y-4 bg-gradient-to-t from-white via-white/95 to-transparent">
+                            <div>
+                                <h2 class="font-display text-4xl font-bold mb-1 text-moz-green">${profile.name}, ${profile.age}</h2>
+                                <p class="text-moz-green/70 flex items-center gap-2 text-sm font-bold">
+                                    <i class="fa-solid fa-location-dot text-moz-red"></i>
+                                    ${profile.distance}
+                                </p>
+                            </div>
+                            
+                            <p class="text-moz-green/80 text-lg leading-relaxed font-medium">${profile.bio}</p>
+                            
+                            <div class="flex flex-wrap gap-2">
+                                ${profile.interests.map(interest => `
+                                    <span class="px-3 py-1 rounded-full bg-moz-yellow/20 text-moz-green text-sm font-bold border-2 border-moz-yellow">${interest}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Swipe Actions
+        function swipe(direction) {
+            const card = document.getElementById('current-card');
+            if (!card) return;
+            
+            card.classList.add(direction === 'left' ? 'swipe-left' : 'swipe-right');
+            
+            setTimeout(() => {
+                if (direction === 'right' && Math.random() > 0.5) {
+                    showMatchOverlay();
+                }
+                currentProfileIndex++;
+                renderCard();
+            }, 500);
+        }
+
+        function superLike() {
+            const card = document.getElementById('current-card');
+            if (!card) return;
+            
+            card.style.transform = 'scale(1.1) translateY(-20px)';
+            card.style.opacity = '0';
+            
+            setTimeout(() => {
+                showMatchOverlay();
+                currentProfileIndex++;
+                renderCard();
+            }, 300);
+        }
+
+        // Match Overlay
+        function showMatchOverlay() {
+            document.getElementById('match-overlay').classList.remove('hidden');
+            document.getElementById('match-overlay').classList.add('flex');
+            confetti();
+        }
+
+        function closeMatchOverlay() {
+            document.getElementById('match-overlay').classList.add('hidden');
+            document.getElementById('match-overlay').classList.remove('flex');
+        }
+
+        // Render Matches
+        function renderMatches() {
+            const grid = document.getElementById('matches-grid');
+            grid.innerHTML = matches.map(match => `
+                <div class="glass-effect rounded-2xl overflow-hidden group cursor-pointer hover:scale-[1.02] transition-transform border-2 border-moz-yellow" onclick="showScreen('messages')">
+                    <div class="relative aspect-[3/4]">
+                        <img src="${match.image}" class="w-full h-full object-cover" alt="${match.name}">
+                        <div class="absolute inset-0 bg-gradient-to-t from-moz-green/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <button class="w-full py-2 rounded-full bg-moz-yellow text-moz-green font-bold border-2 border-white hover:bg-white transition-colors">
+                                Mensagem
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-white">
+                        <h3 class="font-bold text-lg text-moz-green">${match.name}, ${match.age}</h3>
+                        <p class="text-xs text-moz-green/70">${match.lastActive}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Conversations
+        function renderConversations() {
+            const list = document.getElementById('conversations-list');
+            list.innerHTML = conversations.map(conv => `
+                <div class="p-4 flex items-center gap-3 hover:bg-moz-green/10 cursor-pointer transition-colors border-b border-moz-yellow/30 ${currentChat === conv.id ? 'bg-moz-green/10' : ''}" onclick="openChat(${conv.id})">
+                    <div class="relative">
+                        <img src="${conv.image}" class="w-12 h-12 rounded-full object-cover border-2 border-moz-yellow">
+                        ${conv.online ? '<span class="absolute bottom-0 right-0 w-3 h-3 bg-moz-green rounded-full border-2 border-white"></span>' : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-center mb-1">
+                            <h4 class="font-bold truncate text-moz-green">${conv.name}</h4>
+                            <span class="text-xs text-moz-green/70">${conv.time}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <p class="text-sm text-moz-green/80 truncate pr-2">${conv.lastMessage}</p>
+                            ${conv.unread > 0 ? `<span class="w-5 h-5 rounded-full bg-moz-red text-white text-xs flex items-center justify-center flex-shrink-0 border border-moz-yellow font-bold">${conv.unread}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Chat Functions
+        function openChat(id) {
+            currentChat = id;
+            const conv = conversations.find(c => c.id === id);
+            
+            document.getElementById('no-chat-selected').classList.add('hidden');
+            document.getElementById('chat-area').classList.remove('hidden');
+            document.getElementById('chat-name').textContent = conv.name;
+            document.getElementById('chat-avatar').src = conv.image;
+            
+            renderMessages();
+            renderConversations();
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('messages-container');
+            container.innerHTML = `
+                <div class="text-center text-xs text-moz-green/50 my-4 font-bold">Hoje</div>
+                
+                <div class="message-bubble message-received">
+                    <p class="font-medium">Oi! Prazer em dar match com você 😊</p>
+                    <span class="text-[10px] text-moz-green/60 mt-1 block font-bold">10:30</span>
+                </div>
+                
+                <div class="message-bubble message-sent">
+                    <p class="font-medium">Oi! Obrigado, seu perfil é incrível!</p>
+                    <span class="text-[10px] text-white/80 mt-1 block text-right font-bold">10:32</span>
+                </div>
+                
+                <div class="message-bubble message-received">
+                    <p class="font-medium">O que gosta de fazer no tempo livre?</p>
+                    <span class="text-[10px] text-moz-green/60 mt-1 block font-bold">10:33</span>
+                </div>
+            `;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const container = document.getElementById('messages-container');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble message-sent animate-slide-up';
+            bubble.innerHTML = `
+                <p class="font-medium">${text}</p>
+                <span class="text-[10px] text-white/80 mt-1 block text-right font-bold">${time}</span>
+            `;
+            
+            container.appendChild(bubble);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+            
+            setTimeout(() => {
+                const reply = document.createElement('div');
+                reply.className = 'message-bubble message-received animate-slide-up';
+                reply.innerHTML = `
+                    <div class="flex gap-1">
+                        <div class="w-2 h-2 bg-moz-green/40 rounded-full typing-dot"></div>
+                        <div class="w-2 h-2 bg-moz-green/40 rounded-full typing-dot"></div>
+                        <div class="w-2 h-2 bg-moz-green/40 rounded-full typing-dot"></div>
+                    </div>
+                `;
+                container.appendChild(reply);
+                container.scrollTop = container.scrollHeight;
+                
+                setTimeout(() => {
+                    reply.innerHTML = `
+                        <p class="font-medium">Isso parece interessante! Me conta mais sobre isso.</p>
+                        <span class="text-[10px] text-moz-green/60 mt-1 block font-bold">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    `;
+                }, 1500);
+            }, 1000);
+        }
+
+        document.getElementById('message-input')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Confetti effect with Mozambique colors
+        function confetti() {
+            const colors = ['#009739', '#FFCC00', '#DC143C', '#000000', '#FFFFFF'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.style.position = 'fixed';
+                    el.style.width = '12px';
+                    el.style.height = '12px';
+                    el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.top = '-10px';
+                    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    el.style.zIndex = '9999';
+                    el.style.pointerEvents = 'none';
+                    el.style.border = '2px solid #FFCC00';
+                    document.body.appendChild(el);
+                    
+                    const animation = el.animate([
+                        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                        { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                    ], {
+                        duration: 2000 + Math.random() * 2000,
+                        easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                    });
+                    
+                    animation.onfinish = () => el.remove();
+                }, i * 30);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('discover').classList.contains('active')) {
+                if (e.key === 'ArrowLeft') swipe('left');
+                if (e.key === 'ArrowRight') swipe('right');
+            }
+        });
+    </script>
+</body>
+</html>
